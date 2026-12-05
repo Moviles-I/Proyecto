@@ -30,7 +30,6 @@ class ReportActivity : AppCompatActivity() {
     private lateinit var txtLongitude: EditText
     private var isEditMode: Boolean = false
 
-    // report found with the search, it keeps the status, photo and date
     private var currentReport: Report? = null
 
     private val reportViewModel = ReportDetailViewModel(MemoryDataRepository())
@@ -94,6 +93,7 @@ class ReportActivity : AppCompatActivity() {
             }
             R.id.mnuCancel -> {
                 cleanScreen()
+                finish()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -110,7 +110,6 @@ class ReportActivity : AppCompatActivity() {
         spCategory.adapter = categoryAdapter
     }
 
-    // search a report by id and turn on the edit mode
     private fun searchReport(id: String) {
         if (id.isBlank()) {
             Toast.makeText(
@@ -171,7 +170,6 @@ class ReportActivity : AppCompatActivity() {
                 && txtLongitude.text.toString().trim().isNotBlank()
     }
 
-    // create a new report or update the one that was found
     private fun saveReport() {
         if (!isValidationData()) {
             Toast.makeText(
