@@ -10,7 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.myapplication.data.memory.MemoryDataRepository
+import com.example.myapplication.data.db.SQLiteDataRepository
 import com.example.myapplication.domain.model.Status
 import com.example.myapplication.util.Utils
 import com.example.myapplication.viewmodel.ReportDetailViewModel
@@ -25,7 +25,7 @@ class ReportDetailActivity : AppCompatActivity() {
     private lateinit var tvLonValue: TextView
     private var reportId: Int = -1
 
-    private val reportDetailViewModel = ReportDetailViewModel(MemoryDataRepository())
+    private lateinit var reportDetailViewModel: ReportDetailViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +37,7 @@ class ReportDetailActivity : AppCompatActivity() {
             insets
         }
 
+        reportDetailViewModel = ReportDetailViewModel(SQLiteDataRepository.getInstance(this))
         tvReportTitle = findViewById(R.id.tvReportTitle_ReportDetail)
         tvCategoryDate = findViewById(R.id.tvCategoryDate_ReportDetail)
         btnStatus = findViewById(R.id.btnStatus_ReportDetail)
