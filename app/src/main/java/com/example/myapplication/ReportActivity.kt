@@ -13,7 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.myapplication.data.memory.MemoryDataRepository
+import com.example.myapplication.data.db.SQLiteDataRepository
 import com.example.myapplication.domain.model.Category
 import com.example.myapplication.domain.model.Report
 import com.example.myapplication.domain.model.Status
@@ -32,7 +32,7 @@ class ReportActivity : AppCompatActivity() {
 
     private var currentReport: Report? = null
 
-    private val reportViewModel = ReportDetailViewModel(MemoryDataRepository())
+    private lateinit var reportViewModel: ReportDetailViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +43,7 @@ class ReportActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
+        reportViewModel = ReportDetailViewModel(SQLiteDataRepository.getInstance(this))
         txtId = findViewById(R.id.txtId_Report)
         txtTitle = findViewById(R.id.txtTitle_Report)
         txtDescription = findViewById(R.id.txtDescription_Report)
@@ -212,7 +212,9 @@ class ReportActivity : AppCompatActivity() {
                     oldReport.photoUri,
                     txtLatitude.text.toString().trim().toDouble(),
                     txtLongitude.text.toString().trim().toDouble(),
-                    oldReport.date
+                    oldReport.date,
+                    oldReport.location,
+                    oldReport.evidenceDescription
                 )
                 reportViewModel.updateReport(report)
                 Toast.makeText(
