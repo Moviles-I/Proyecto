@@ -68,4 +68,9 @@
     <string name="msg_location_confirmed">Ubicación confirmada</string>
     <string name="menu_reports">Reportes</string>
     <string name="menu_manage_reports">Gestionar reportes</string>
+    <string name="label_selected_location">Ubicación seleccionada: %1$s</string>
+    <string name="msg_my_location_orotina">Mi ubicación seleccionada: Orotina</string>
+    <string name="msg_zoom_in">Acercar búsqueda</string>
+    <string name="msg_zoom_out">Alejar búsqueda</string>
+    <string name="msg_select_location_required">Por favor seleccione una ubicación</string>
 </resources>

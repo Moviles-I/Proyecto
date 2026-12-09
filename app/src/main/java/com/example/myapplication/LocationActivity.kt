@@ -116,7 +116,7 @@ class LocationActivity : AppCompatActivity() {
         val initialLocation = intent.getStringExtra(Utils.EXTRA_SELECTED_LOCATION)
         if (!initialLocation.isNullOrBlank()) {
             selectedLocation = initialLocation
-            tvSelectedLocation.text = "Ubicación seleccionada: $selectedLocation"
+            tvSelectedLocation.text = getString(R.string.label_selected_location, selectedLocation)
             val index = locationList.indexOf(initialLocation)
             if (index != -1) {
                 lvLocations.setItemChecked(index, true)
@@ -141,7 +141,7 @@ class LocationActivity : AppCompatActivity() {
         lvLocations.onItemClickListener = AdapterView.OnItemClickListener { parent, _, position, _ ->
             val item = parent.getItemAtPosition(position) as String
             selectedLocation = item
-            tvSelectedLocation.text = "Ubicación seleccionada: $selectedLocation"
+            tvSelectedLocation.text = getString(R.string.label_selected_location, selectedLocation)
         }
 
         txtSearch.addTextChangedListener(object : TextWatcher {
@@ -163,16 +163,16 @@ class LocationActivity : AppCompatActivity() {
 
         imgMyLocation.setOnClickListener {
             selectedLocation = "Orotina (Mi ubicación actual)"
-            tvSelectedLocation.text = "Ubicación seleccionada: $selectedLocation"
-            Toast.makeText(this, "Mi ubicación seleccionada: Orotina", Toast.LENGTH_SHORT).show()
+            tvSelectedLocation.text = getString(R.string.label_selected_location, selectedLocation)
+            Toast.makeText(this, getString(R.string.msg_my_location_orotina), Toast.LENGTH_SHORT).show()
         }
 
         btnZoomIn.setOnClickListener {
-            Toast.makeText(this, "Acercar búsqueda", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.msg_zoom_in), Toast.LENGTH_SHORT).show()
         }
 
         btnZoomOut.setOnClickListener {
-            Toast.makeText(this, "Alejar búsqueda", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.msg_zoom_out), Toast.LENGTH_SHORT).show()
         }
 
         btnConfirm.setOnClickListener {
@@ -181,7 +181,7 @@ class LocationActivity : AppCompatActivity() {
                 if (searchInput.isNotEmpty()) {
                     selectedLocation = searchInput
                 } else {
-                    Toast.makeText(this, "Por favor seleccione una ubicación", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.msg_select_location_required), Toast.LENGTH_LONG).show()
                     return@setOnClickListener
                 }
             }
