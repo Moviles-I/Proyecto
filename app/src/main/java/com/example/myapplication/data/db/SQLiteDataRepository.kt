@@ -216,4 +216,15 @@ class SQLiteDataRepository(context: Context) : ReportRepository {
             evidenceDescription = cursor.getString(evidenceIndex) ?: ""
         )
     }
+
+    override fun getNextId(): Int {
+        val reports = getReports()
+        var maxId = 0
+        for (r in reports) {
+            if (r.id > maxId) {
+                maxId = r.id
+            }
+        }
+        return maxId + 1
+    }
 }

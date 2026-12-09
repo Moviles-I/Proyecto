@@ -76,4 +76,17 @@ class MemoryDataRepository : ReportRepository {
         }
         return list
     }
+
+    override fun getNextId(): Int {
+        if (SQLiteDataRepository.hasInstance()) {
+            return SQLiteDataRepository.getInstance().getNextId()
+        }
+        var maxId = 0
+        for (r in memoryList) {
+            if (r.id > maxId) {
+                maxId = r.id
+            }
+        }
+        return maxId + 1
+    }
 }

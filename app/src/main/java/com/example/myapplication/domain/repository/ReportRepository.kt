@@ -12,4 +12,5 @@ interface ReportRepository {
     fun deleteReport(id: Int)
     fun searchReports(query: String): List<Report>
     fun filterReports(category: Category?, status: Status?): List<Report>
+    fun getNextId(): Int
 }

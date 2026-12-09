@@ -19,7 +19,7 @@ class ReportAdapter(
         val tvStatus: TextView = view.findViewById(R.id.tvReportStatus)
 
         fun bind(report: Report, listener: OnItemClickListener) {
-            tvTitle.text = report.title
+            tvTitle.text = "ID #" + report.id + " - " + report.title
             tvDescription.text = report.description
             tvCategory.text = report.category.name
             tvStatus.text = report.status.name
