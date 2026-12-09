@@ -11,10 +11,12 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.myapplication.data.db.SQLiteDataRepository
 import com.example.myapplication.domain.model.Category
 import com.example.myapplication.domain.model.Report
 import com.example.myapplication.domain.model.Status
@@ -39,6 +41,21 @@ class NewReportActivity : AppCompatActivity() {
 
     private var isEditMode: Boolean = false
     private lateinit var reportFormViewModel: ReportFormViewModel
+
+    private val locationLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val selectedLocation = result.data?.getStringExtra(Utils.EXTRA_SELECTED_LOCATION)
+            val lat = result.data?.getDoubleExtra(Utils.EXTRA_LATITUDE, Utils.DEFAULT_LATITUDE) ?: Utils.DEFAULT_LATITUDE
+            val lon = result.data?.getDoubleExtra(Utils.EXTRA_LONGITUDE, Utils.DEFAULT_LONGITUDE) ?: Utils.DEFAULT_LONGITUDE
+            if (!selectedLocation.isNullOrBlank()) {
+                etLocation.setText(selectedLocation)
+                reportFormViewModel.latitude = lat
+                reportFormViewModel.longitude = lon
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,7 +129,8 @@ class NewReportActivity : AppCompatActivity() {
 
         btnSelectLocation.setOnClickListener {
             val intent = Intent(this, LocationActivity::class.java)
-            startActivity(intent)
+            intent.putExtra(Utils.EXTRA_SELECTED_LOCATION, etLocation.text.toString())
+            locationLauncher.launch(intent)
         }
 
         btnSearchForm.setOnClickListener {
@@ -172,7 +190,8 @@ class NewReportActivity : AppCompatActivity() {
     private fun cleanScreen() {
         isEditMode = false
         reportFormViewModel.editingReport = null
-        tvFormTitle.text = getString(R.string.title_new_report)
+        val nextId = SQLiteDataRepository.getInstance(this).getNextId()
+        tvFormTitle.text = getString(R.string.title_new_report) + " (ID: " + nextId + ")"
         etSearchIdOrTitle.setText("")
         etProblemTitle.setText("")
         etDescription.setText("")

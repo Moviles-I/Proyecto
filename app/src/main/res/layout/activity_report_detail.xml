@@ -76,7 +76,7 @@
     <ImageView
         android:id="@+id/imgReport_ReportDetail"
         android:layout_width="0dp"
-        android:layout_height="150dp"
+        android:layout_height="130dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
@@ -143,28 +143,43 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/btnStatus_ReportDetail" />
 
-    <View
-        android:id="@+id/viewMap_ReportDetail"
-        android:layout_width="0dp"
-        android:layout_height="120dp"
+    <TextView
+        android:id="@+id/tvLocationLabel_ReportDetail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
-        android:layout_marginEnd="16dp"
-        android:background="@color/gray_map"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:text="Ubicación: "
+        android:textColor="@color/black"
+        android:textSize="14sp"
+        android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvDescription_ReportDetail" />
+
+    <TextView
+        android:id="@+id/tvLocationValue_ReportDetail"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="16dp"
+        android:text="Orotina, Alajuela"
+        android:textColor="@color/black"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tvLocationLabel_ReportDetail"
+        app:layout_constraintTop_toTopOf="@+id/tvLocationLabel_ReportDetail" />
 
     <TextView
         android:id="@+id/tvLatLabel_ReportDetail"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:text="@string/label_lat"
         android:textColor="@color/black"
+        android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/viewMap_ReportDetail" />
+        app:layout_constraintTop_toBottomOf="@+id/tvLocationLabel_ReportDetail" />
 
     <TextView
         android:id="@+id/tvLatValue_ReportDetail"
@@ -180,9 +195,10 @@
         android:id="@+id/tvLonLabel_ReportDetail"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="16dp"
         android:text="@string/label_lon"
         android:textColor="@color/black"
+        android:textStyle="bold"
         app:layout_constraintStart_toEndOf="@+id/tvLatValue_ReportDetail"
         app:layout_constraintTop_toTopOf="@+id/tvLatLabel_ReportDetail" />
 
@@ -196,6 +212,18 @@
         app:layout_constraintStart_toEndOf="@+id/tvLonLabel_ReportDetail"
         app:layout_constraintTop_toTopOf="@+id/tvLatLabel_ReportDetail" />
 
+    <View
+        android:id="@+id/viewMap_ReportDetail"
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:background="@color/gray_map"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvLatLabel_ReportDetail" />
+
     <Button
         android:id="@+id/btnEdit_ReportDetail"
         android:layout_width="wrap_content"
@@ -206,7 +234,7 @@
         android:textColor="@color/white"
         app:layout_constraintEnd_toStartOf="@+id/btnDelete_ReportDetail"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvLatLabel_ReportDetail" />
+        app:layout_constraintTop_toBottomOf="@+id/viewMap_ReportDetail" />
 
     <Button
         android:id="@+id/btnDelete_ReportDetail"

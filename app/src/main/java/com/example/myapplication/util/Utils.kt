@@ -19,6 +19,7 @@ object Utils {
     const val EXTRA_REPORT_ID = "report_id"
     const val EXTRA_LATITUDE = "latitude"
     const val EXTRA_LONGITUDE = "longitude"
+    const val EXTRA_SELECTED_LOCATION = "selected_location"
 
     // default map location (Orotina, approximate)
     const val DEFAULT_LATITUDE = 9.9114

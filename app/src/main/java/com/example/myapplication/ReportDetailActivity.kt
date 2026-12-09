@@ -1,9 +1,9 @@
 package com.example.myapplication
 
-import android.widget.ImageButton
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -21,6 +21,7 @@ class ReportDetailActivity : AppCompatActivity() {
     private lateinit var tvCategoryDate: TextView
     private lateinit var btnStatus: Button
     private lateinit var tvDescription: TextView
+    private lateinit var tvLocationValue: TextView
     private lateinit var tvLatValue: TextView
     private lateinit var tvLonValue: TextView
     private var reportId: Int = -1
@@ -42,6 +43,7 @@ class ReportDetailActivity : AppCompatActivity() {
         tvCategoryDate = findViewById(R.id.tvCategoryDate_ReportDetail)
         btnStatus = findViewById(R.id.btnStatus_ReportDetail)
         tvDescription = findViewById(R.id.tvDescription_ReportDetail)
+        tvLocationValue = findViewById(R.id.tvLocationValue_ReportDetail)
         tvLatValue = findViewById(R.id.tvLatValue_ReportDetail)
         tvLonValue = findViewById(R.id.tvLonValue_ReportDetail)
 
@@ -59,7 +61,6 @@ class ReportDetailActivity : AppCompatActivity() {
         }
         reportId = intent.getIntExtra(Utils.EXTRA_REPORT_ID, -1)
 
-        // open the form in edit mode with the id of this report
         btnEdit.setOnClickListener {
             val intent = Intent(this, NewReportActivity::class.java).apply {
                 putExtra(Utils.EXTRA_REPORT_ID, reportId)
@@ -74,7 +75,6 @@ class ReportDetailActivity : AppCompatActivity() {
             ) { deleteReport() }
         }
     }
-
 
     override fun onResume() {
         super.onResume()
@@ -94,7 +94,7 @@ class ReportDetailActivity : AppCompatActivity() {
             return
         }
 
-        tvReportTitle.text = report.title
+        tvReportTitle.text = "ID #" + report.id + " - " + report.title
         tvCategoryDate.text = getString(R.string.label_category) + ": " + report.category.name + " " + report.date
         if (report.status == Status.PENDIENTE) {
             btnStatus.text = getString(R.string.status_pending)
@@ -102,8 +102,14 @@ class ReportDetailActivity : AppCompatActivity() {
             btnStatus.text = getString(R.string.status_processed)
         }
         tvDescription.text = report.description
-        tvLatValue.text = report.latitude.toString()
-        tvLonValue.text = report.longitude.toString()
+
+        val locationStr = if (report.location.isNotBlank()) report.location else "Orotina, Alajuela"
+        tvLocationValue.text = locationStr
+
+        val latVal = if (report.latitude != 0.0) report.latitude else Utils.DEFAULT_LATITUDE
+        val lonVal = if (report.longitude != 0.0) report.longitude else Utils.DEFAULT_LONGITUDE
+        tvLatValue.text = latVal.toString()
+        tvLonValue.text = lonVal.toString()
     }
 
     private fun deleteReport() {
