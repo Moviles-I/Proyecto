@@ -1,60 +1,60 @@
 package com.example.myapplication.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.example.myapplication.data.memory.MemoryDataRepository
+import androidx.lifecycle.viewModelScope
+import com.example.myapplication.data.local.AppDatabase
+import com.example.myapplication.data.local.ReportRoomRepository
 import com.example.myapplication.domain.model.Category
 import com.example.myapplication.domain.model.Report
 import com.example.myapplication.domain.model.Status
 import com.example.myapplication.domain.repository.ReportRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
-// Pantalla 1: lista principal con busqueda y filtros
 class ReportListViewModel : ViewModel() {
 
-    private val repository: ReportRepository = MemoryDataRepository()
+    private var repository: ReportRepository? = null
 
     private val _reports = MutableLiveData<List<Report>>()
     val reports: LiveData<List<Report>> = _reports
 
-    private var searchText = ""
-    private var categoryFilter: Category? = null
-    private var statusFilter: Status? = null
+    private var filterJob: Job? = null
 
-    fun loadReports() {
-        applyFilters()
-    }
-
-    fun setSearch(text: String) {
-        searchText = text
-        applyFilters()
-    }
-
-    // null significa "Todas"
-    fun setCategory(category: Category?) {
-        categoryFilter = category
-        applyFilters()
-    }
-
-    // null significa "Todos"
-    fun setStatus(status: Status?) {
-        statusFilter = status
-        applyFilters()
-    }
-
-    private fun applyFilters() {
-        var list = repository.getReports().toList()
-
-        if (searchText.isNotEmpty()) {
-            list = list.filter { it.title.contains(searchText, ignoreCase = true) }
+    fun init(context: Context) {
+        if (repository == null) {
+            val database = AppDatabase.getDatabase(context)
+            repository = ReportRoomRepository(database.reportDao())
         }
-        if (categoryFilter != null) {
-            list = list.filter { it.category == categoryFilter }
-        }
-        if (statusFilter != null) {
-            list = list.filter { it.status == statusFilter }
-        }
+    }
 
-        _reports.value = list
+    fun loadReports(
+        context: Context,
+        query: String,
+        categoryFilter: Category?,
+        statusFilter: Status?
+    ) {
+        init(context)
+        val repo = repository ?: return
+
+        filterJob?.cancel()
+        filterJob = viewModelScope.launch {
+            val flow = if (query.isNotBlank()) {
+                repo.searchReports(query)
+            } else {
+                repo.filterReports(categoryFilter, statusFilter)
+            }
+
+            flow.collectLatest { list ->
+                val filtered = list.filter { report ->
+                    (categoryFilter == null || report.category == categoryFilter) &&
+                            (statusFilter == null || report.status == statusFilter)
+                }
+                _reports.value = filtered
+            }
+        }
     }
 }
