@@ -2,8 +2,8 @@
     <string name="app_name">TicoReporte</string>
     <string name="subtitle_reports">Reportes comunales</string>
     <string name="label_category">Categoría</string>
-    <string name="status_pending">PENDIENTE</string>
-    <string name="status_processed">TRAMITADO</string>
+    <string name="status_pending">PENDING</string>
+    <string name="status_processed">PROCESSED</string>
     <string name="btn_cancel">Cancelar</string>
     <string name="btn_save">Guardar</string>
     <string name="hint_search_report">Buscar reporte...</string>
@@ -39,7 +39,7 @@
     <string name="btn_zoom_in">+</string>
     <string name="btn_zoom_out">-</string>
     <string name="sample_report_title">Bache profundo en la calle principal...</string>
-    <string name="sample_category_date">Categoría: Vialidad 12/08/26</string>
+    <string name="sample_category_date">Categoría: ROADWAY 12/08/26</string>
     <string name="sample_report_description">Se encuentra un bache de gran tamaño y profundidad en la calle principal...</string>
     <string name="sample_latitude">10.57627</string>
     <string name="sample_longitude">10.647629</string>
@@ -56,7 +56,7 @@
     <string name="msg_data_not_found">No se encontró la información</string>
     <string name="label_report_id">ID del reporte</string>
     <string name="hint_report_id">Digite el ID</string>
-    <string name="hint_category">VIALIDAD, ILUMINACION o LIMPIEZA</string>
+    <string name="hint_category">ROADWAY, LIGHTING o CLEANING</string>
     <string name="btn_clear">Limpiar</string>
     <string name="title_dialog_update">Actualizar reporte</string>
     <string name="msg_confirm_update">¿Desea actualizar este reporte?</string>

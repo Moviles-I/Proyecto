@@ -40,7 +40,7 @@
     <string name="btn_zoom_in">+</string>
     <string name="btn_zoom_out">-</string>
     <string name="sample_report_title">Deep pothole on the main street...</string>
-    <string name="sample_category_date">Category: Roads 12/08/26</string>
+    <string name="sample_category_date">Category: ROADWAY 12/08/26</string>
     <string name="sample_report_description">There is a large and deep pothole on the main street...</string>
     <string name="sample_latitude">10.57627</string>
     <string name="sample_longitude">10.647629</string>
@@ -57,7 +57,7 @@
     <string name="msg_data_not_found">Data not found</string>
     <string name="label_report_id">Report ID</string>
     <string name="hint_report_id">Enter the ID</string>
-    <string name="hint_category">VIALIDAD, ILUMINACION or LIMPIEZA</string>
+    <string name="hint_category">ROADWAY, LIGHTING or CLEANING</string>
     <string name="btn_clear">Clear</string>
     <string name="title_dialog_update">Update report</string>
     <string name="msg_confirm_update">Do you want to update this report?</string>

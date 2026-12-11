@@ -13,7 +13,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.myapplication.data.db.SQLiteDataRepository
 import com.example.myapplication.domain.model.Category
 import com.example.myapplication.domain.model.Report
 import com.example.myapplication.domain.model.Status
@@ -43,7 +42,8 @@ class ReportActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        reportViewModel = ReportDetailViewModel(SQLiteDataRepository.getInstance(this))
+        reportViewModel = ReportDetailViewModel()
+        reportViewModel.initRepository(this)
         txtId = findViewById(R.id.txtId_Report)
         txtTitle = findViewById(R.id.txtTitle_Report)
         txtDescription = findViewById(R.id.txtDescription_Report)
@@ -121,23 +121,24 @@ class ReportActivity : AppCompatActivity() {
         }
 
         try {
-            val report = reportViewModel.getReportById(id.toInt())
-            if (report != null) {
-                currentReport = report
-                isEditMode = true
-                txtId.isEnabled = false
-                txtTitle.setText(report.title)
-                txtDescription.setText(report.description)
-                spCategory.setSelection(report.category.ordinal)
-                txtLatitude.setText(report.latitude.toString())
-                txtLongitude.setText(report.longitude.toString())
-                invalidateOptionsMenu()
-            } else {
-                Toast.makeText(
-                    this,
-                    getString(R.string.msg_data_not_found),
-                    Toast.LENGTH_LONG
-                ).show()
+            reportViewModel.getReportById(this, id.toInt()) { report ->
+                if (report != null) {
+                    currentReport = report
+                    isEditMode = true
+                    txtId.isEnabled = false
+                    txtTitle.setText(report.title)
+                    txtDescription.setText(report.description)
+                    spCategory.setSelection(report.category.ordinal)
+                    txtLatitude.setText(report.latitude.toString())
+                    txtLongitude.setText(report.longitude.toString())
+                    invalidateOptionsMenu()
+                } else {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.msg_data_not_found),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         } catch (e: Exception) {
             cleanScreen()
@@ -189,18 +190,20 @@ class ReportActivity : AppCompatActivity() {
                     txtTitle.text.toString().trim(),
                     txtDescription.text.toString().trim(),
                     selectedCategory,
-                    Status.PENDIENTE,
+                    Status.PENDING,
                     "",
                     txtLatitude.text.toString().trim().toDouble(),
                     txtLongitude.text.toString().trim().toDouble(),
                     Utils.getCurrentDate()
                 )
-                reportViewModel.saveReport(report)
-                Toast.makeText(
-                    this,
-                    getString(R.string.msg_saved_success),
-                    Toast.LENGTH_LONG
-                ).show()
+                reportViewModel.saveReport(this, report) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.msg_saved_success),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    cleanScreen()
+                }
             } else {
                 val oldReport = currentReport!!
                 val report = Report(
@@ -216,14 +219,15 @@ class ReportActivity : AppCompatActivity() {
                     oldReport.location,
                     oldReport.evidenceDescription
                 )
-                reportViewModel.updateReport(report)
-                Toast.makeText(
-                    this,
-                    getString(R.string.msg_updated_success),
-                    Toast.LENGTH_LONG
-                ).show()
+                reportViewModel.updateReport(this, report) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.msg_updated_success),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    cleanScreen()
+                }
             }
-            cleanScreen()
         } catch (e: Exception) {
             Toast.makeText(
                 this,
@@ -237,12 +241,13 @@ class ReportActivity : AppCompatActivity() {
         val id = txtId.text.toString().trim()
         if (id.isBlank()) return
 
-        reportViewModel.removeReport(id.toInt())
-        cleanScreen()
-        Toast.makeText(
-            this,
-            getString(R.string.msg_deleted_success),
-            Toast.LENGTH_LONG
-        ).show()
+        reportViewModel.removeReport(this, id.toInt()) {
+            cleanScreen()
+            Toast.makeText(
+                this,
+                getString(R.string.msg_deleted_success),
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 }
