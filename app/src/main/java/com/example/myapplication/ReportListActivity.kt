@@ -52,10 +52,12 @@ class ReportListActivity : AppCompatActivity(), OnItemClickListener {
         }
 
         reportListViewModel = ReportListViewModel()
+        reportListViewModel.init(this)
 
         initViews()
         setupSpinners()
         setupListeners()
+        setupObservers()
     }
 
     private fun initViews() {
@@ -68,6 +70,12 @@ class ReportListActivity : AppCompatActivity(), OnItemClickListener {
         reportAdapter = ReportAdapter(emptyList(), this)
         rvReports.layoutManager = LinearLayoutManager(this)
         rvReports.adapter = reportAdapter
+    }
+
+    private fun setupObservers() {
+        reportListViewModel.reports.observe(this) { reportsList ->
+            reportAdapter.updateData(reportsList ?: emptyList())
+        }
     }
 
     private fun setupSpinners() {
@@ -141,8 +149,7 @@ class ReportListActivity : AppCompatActivity(), OnItemClickListener {
 
     private fun filterReports() {
         val query = etSearchReport.text.toString().trim()
-        val filteredList = reportListViewModel.getReports(this, query, selectedCategory, selectedStatus)
-        reportAdapter.updateData(filteredList)
+        reportListViewModel.loadReports(this, query, selectedCategory, selectedStatus)
     }
 
     override fun onItemClick(report: Report) {

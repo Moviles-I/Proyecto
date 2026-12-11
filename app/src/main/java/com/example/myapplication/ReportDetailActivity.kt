@@ -10,7 +10,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.myapplication.data.db.SQLiteDataRepository
 import com.example.myapplication.domain.model.Status
 import com.example.myapplication.util.Utils
 import com.example.myapplication.viewmodel.ReportDetailViewModel
@@ -38,7 +37,9 @@ class ReportDetailActivity : AppCompatActivity() {
             insets
         }
 
-        reportDetailViewModel = ReportDetailViewModel(SQLiteDataRepository.getInstance(this))
+        reportDetailViewModel = ReportDetailViewModel()
+        reportDetailViewModel.initRepository(this)
+
         tvReportTitle = findViewById(R.id.tvReportTitle_ReportDetail)
         tvCategoryDate = findViewById(R.id.tvCategoryDate_ReportDetail)
         btnStatus = findViewById(R.id.btnStatus_ReportDetail)
@@ -82,43 +83,44 @@ class ReportDetailActivity : AppCompatActivity() {
     }
 
     private fun showReport() {
-        val report = reportDetailViewModel.getReportById(reportId)
+        reportDetailViewModel.getReportById(this, reportId) { report ->
+            if (report == null) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.msg_data_not_found),
+                    Toast.LENGTH_LONG
+                ).show()
+                finish()
+                return@getReportById
+            }
 
-        if (report == null) {
-            Toast.makeText(
-                this,
-                getString(R.string.msg_data_not_found),
-                Toast.LENGTH_LONG
-            ).show()
-            finish()
-            return
+            tvReportTitle.text = "ID #" + report.id + " - " + report.title
+            tvCategoryDate.text = getString(R.string.label_category) + ": " + report.category.name + " " + report.date
+            if (report.status == Status.PENDING) {
+                btnStatus.text = getString(R.string.status_pending)
+            } else {
+                btnStatus.text = getString(R.string.status_processed)
+            }
+            tvDescription.text = report.description
+
+            val locationStr = if (report.location.isNotBlank()) report.location else "Orotina, Alajuela"
+            tvLocationValue.text = locationStr
+
+            val latVal = if (report.latitude != 0.0) report.latitude else Utils.DEFAULT_LATITUDE
+            val lonVal = if (report.longitude != 0.0) report.longitude else Utils.DEFAULT_LONGITUDE
+            tvLatValue.text = latVal.toString()
+            tvLonValue.text = lonVal.toString()
         }
-
-        tvReportTitle.text = "ID #" + report.id + " - " + report.title
-        tvCategoryDate.text = getString(R.string.label_category) + ": " + report.category.name + " " + report.date
-        if (report.status == Status.PENDIENTE) {
-            btnStatus.text = getString(R.string.status_pending)
-        } else {
-            btnStatus.text = getString(R.string.status_processed)
-        }
-        tvDescription.text = report.description
-
-        val locationStr = if (report.location.isNotBlank()) report.location else "Orotina, Alajuela"
-        tvLocationValue.text = locationStr
-
-        val latVal = if (report.latitude != 0.0) report.latitude else Utils.DEFAULT_LATITUDE
-        val lonVal = if (report.longitude != 0.0) report.longitude else Utils.DEFAULT_LONGITUDE
-        tvLatValue.text = latVal.toString()
-        tvLonValue.text = lonVal.toString()
     }
 
     private fun deleteReport() {
-        reportDetailViewModel.removeReport(reportId)
-        Toast.makeText(
-            this,
-            getString(R.string.msg_deleted_success),
-            Toast.LENGTH_LONG
-        ).show()
-        finish()
+        reportDetailViewModel.removeReport(this, reportId) {
+            Toast.makeText(
+                this,
+                getString(R.string.msg_deleted_success),
+                Toast.LENGTH_LONG
+            ).show()
+            finish()
+        }
     }
 }

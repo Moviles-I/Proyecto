@@ -5,7 +5,7 @@ data class Report(
     val title: String,
     val description: String,
     val category: Category,
-    val status: Status = Status.PENDIENTE,
+    val status: Status = Status.PENDING,
     val photoUri: String = "",
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,

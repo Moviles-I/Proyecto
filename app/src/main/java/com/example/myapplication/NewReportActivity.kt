@@ -16,7 +16,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.myapplication.data.db.SQLiteDataRepository
 import com.example.myapplication.domain.model.Category
 import com.example.myapplication.domain.model.Report
 import com.example.myapplication.domain.model.Status
@@ -158,19 +157,20 @@ class NewReportActivity : AppCompatActivity() {
             return
         }
 
-        val report = reportFormViewModel.searchReportByIdOrTitle(this, query)
-        if (report != null) {
-            populateForm(report)
-        } else {
-            Toast.makeText(this, getString(R.string.msg_data_not_found), Toast.LENGTH_LONG).show()
+        reportFormViewModel.searchReportByIdOrTitle(this, query) { report ->
+            if (report != null) {
+                populateForm(report)
+            } else {
+                Toast.makeText(this, getString(R.string.msg_data_not_found), Toast.LENGTH_LONG).show()
+            }
         }
     }
 
     private fun loadReportForEdit(id: Int) {
-        reportFormViewModel.loadReport(this, id)
-        val report = reportFormViewModel.editingReport
-        if (report != null) {
-            populateForm(report)
+        reportFormViewModel.loadReport(this, id) { report ->
+            if (report != null) {
+                populateForm(report)
+            }
         }
     }
 
@@ -190,8 +190,7 @@ class NewReportActivity : AppCompatActivity() {
     private fun cleanScreen() {
         isEditMode = false
         reportFormViewModel.editingReport = null
-        val nextId = SQLiteDataRepository.getInstance(this).getNextId()
-        tvFormTitle.text = getString(R.string.title_new_report) + " (ID: " + nextId + ")"
+        tvFormTitle.text = getString(R.string.title_new_report)
         etSearchIdOrTitle.setText("")
         etProblemTitle.setText("")
         etDescription.setText("")
@@ -239,6 +238,7 @@ class NewReportActivity : AppCompatActivity() {
         val location = etLocation.text.toString().trim()
         val evidenceDesc = etEvidenceDescription.text.toString().trim()
 
+        val wasEditMode = isEditMode
         reportFormViewModel.saveReport(
             context = this,
             title = title,
@@ -247,17 +247,17 @@ class NewReportActivity : AppCompatActivity() {
             status = status,
             location = location,
             evidenceDescription = evidenceDesc
-        )
+        ) {
+            val message = if (wasEditMode) {
+                getString(R.string.msg_updated_success)
+            } else {
+                getString(R.string.msg_saved_success)
+            }
 
-        val message = if (isEditMode) {
-            getString(R.string.msg_updated_success)
-        } else {
-            getString(R.string.msg_saved_success)
+            cleanScreen()
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            finish()
         }
-
-        cleanScreen()
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-        finish()
     }
 
     private fun showUpdateDialog() {
@@ -283,10 +283,11 @@ class NewReportActivity : AppCompatActivity() {
             .setTitle(getString(R.string.dialog_title_delete))
             .setMessage(getString(R.string.dialog_msg_delete))
             .setPositiveButton(getString(R.string.btn_yes)) { _, _ ->
-                reportFormViewModel.deleteReport(this, id)
-                cleanScreen()
-                Toast.makeText(this, getString(R.string.msg_deleted_success), Toast.LENGTH_LONG).show()
-                finish()
+                reportFormViewModel.deleteReport(this, id) {
+                    cleanScreen()
+                    Toast.makeText(this, getString(R.string.msg_deleted_success), Toast.LENGTH_LONG).show()
+                    finish()
+                }
             }
             .setNegativeButton(getString(R.string.btn_no), null)
             .show()
